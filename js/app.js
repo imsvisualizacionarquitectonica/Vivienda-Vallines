@@ -163,7 +163,7 @@ ponerVista('planta'); ponerPos(50);
 const tarjeta = (num, tit, mini, datos) => `<div class="pl">
   <button class="pl-img" ${datos} aria-label="Abrir ${esc(num)} ${esc(tit)}"><img src="${esc(mini)}" alt="" loading="lazy"></button>
   <p class="pl-num">${esc(num)}</p><p class="pl-tit">${esc(tit)}</p>
-  <div class="pl-acc"><button ${datos}>Ver</button><button ${datos} data-solo-descargar="1">Descargar</button></div></div>`;
+  <div class="pl-acc"><button ${datos}>Ver</button></div></div>`;
 $('#lista-A').innerHTML = C.paqueteA.map(g => `<p class="grupo-hd rv">${esc(g.grupo)} <i>${g.planos.length}</i></p><div class="planos">` +
   g.planos.map(([n, t, f]) => tarjeta(n, t, 'img/miniaturas/A_' + f.replace('.pdf', '.jpg'),
     `data-abrir="A" data-archivo="${esc(f)}" data-titulo="${esc(n + ' · ' + t)}"`)).join('') + '</div>').join('');
@@ -183,7 +183,6 @@ let doc = null, pag = 1, escala = 1, ajustada = true, actual = null, volverA = n
 const stemDe = a => a.replace(/\.pdf$/, '');
 const manifiesto = async () => paginas || (paginas = await (await fetch('planos-svg/paginas.json')).json());
 const svgPagina = (paq, archivo, n) => `planos-svg/${paq}_${stemDe(archivo)}.p${n}.svg`;
-const rutaDe = (paq, archivo) => `planos/${paq === 'A' ? 'estado-actual' : 'propuesta'}/${archivo}`;
 function ponerTam() {
   if (!base) return;
   if (ajustada) escala = Math.min((lienzo.clientWidth - 32) / base[0], (lienzo.clientHeight - 32) / base[1]);
@@ -219,19 +218,13 @@ async function abrir(b) {
 }
 function cerrar() { V.classList.remove('abierto'); V.hidden = true; document.body.style.overflow = ''; doc = null; volverA && volverA.focus(); }
 
-function descargar(paq, archivo) {
-  const a = document.createElement('a'); a.href = rutaDe(paq, archivo); a.download = paq === 'B' ? B.nombreOriginal : archivo;
-  document.body.appendChild(a); a.click(); a.remove();
-}
-
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-abrir]'); if (!b) return;
-  if (b.dataset.soloDescargar) descargar(b.dataset.abrir, b.dataset.archivo); else abrir(b);
+  abrir(b);
 });
 $('.v-ctrl', V).addEventListener('click', e => {
   const acc = e.target.closest('button')?.dataset.acc; if (!acc) return;
   if (acc === 'cerrar') return cerrar();
-  if (acc === 'descargar') return descargar(actual.paq, actual.archivo);
   if (acc === 'prev' && pag > 1) { pag--; ajustada = true; }
   if (acc === 'next' && doc && pag < doc.numPages) { pag++; ajustada = true; }
   if (acc === 'mas') { escala = Math.min(escala * 1.4, 8); ajustada = false; return ponerTam(); }
