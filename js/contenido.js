@@ -53,7 +53,7 @@ window.CONTENIDO = {
     { fecha: "Variante de color", nota: "Testero este con la madera exterior en verde grisáceo", foto: true, imagenes: [
       { src: "img/render/testero-verde.webp", titulo: "Testero este, variante de color" }
     ]},
-    { fecha: "Modelo 3D", nota: "Capturas del modelo tridimensional", imagenes: [
+    { fecha: "Modelo 3D", nota: "Capturas del modelo tridimensional", carrusel: true, imagenes: [
       { src: "img/modelo-2026-12-15/vista-01.webp", titulo: "Vista aérea desde el sureste" },
       { src: "img/modelo-2026-12-15/vista-02.webp", titulo: "Fachada sur con la pérgola y el estar" },
       { src: "img/modelo-2026-12-15/vista-03.webp", titulo: "Porche con pérgola y zona de estar exterior" },

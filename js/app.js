@@ -69,19 +69,38 @@ const item = (lista, i, cls = '') => {
     <span class="g-img"><img src="${esc(it.src)}"${it.mini ? ` srcset="${esc(it.mini)} 640w, ${esc(it.src)} 1200w" sizes="(max-width: 760px) 100vw, 45vw"` : ''} alt="${esc(it.titulo)}" loading="lazy"></span>
     <span class="c">${esc(it.titulo)}</span></button>`;
 };
+const FLECHA = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="${d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`;
+const carrusel = (k, id) => {
+  const L = listas[k];
+  return `<div class="carrusel" id="${id}" role="region" aria-roledescription="carrusel" aria-label="Fotografías" tabindex="0">
+    <div class="car-pista">${L.map((it, i) => `<div class="car-slide" role="group" aria-roledescription="diapositiva" aria-label="${i + 1} de ${L.length}">${item(k, i)}</div>`).join('')}</div>
+    <button class="car-btn car-prev" aria-label="Anterior">${FLECHA(-1)}</button>
+    <button class="car-btn car-next" aria-label="Siguiente">${FLECHA(1)}</button>
+    <div class="car-puntos">${L.map((it, i) => `<button aria-label="Ir a la imagen ${i + 1}" data-i="${i}"></button>`).join('')}</div>
+  </div>`;
+};
+const iniciarCarruseles = () => $$('.carrusel').forEach(c => {
+  const pista = $('.car-pista', c), pts = $$('.car-puntos button', c), n = pts.length;
+  const ir = i => pista.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * pista.clientWidth, behavior: reducido ? 'auto' : 'smooth' });
+  const idx = () => Math.round(pista.scrollLeft / pista.clientWidth);
+  const marcarPt = () => { const i = idx(); pts.forEach((p, j) => p.setAttribute('aria-current', j === i)); $('.car-prev', c).disabled = i <= 0; $('.car-next', c).disabled = i >= n - 1; };
+  pista.addEventListener('scroll', () => requestAnimationFrame(marcarPt), { passive: true });
+  $('.car-prev', c).addEventListener('click', () => ir(idx() - 1));
+  $('.car-next', c).addEventListener('click', () => ir(idx() + 1));
+  pts.forEach(p => p.addEventListener('click', () => ir(Number(p.dataset.i))));
+  c.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { ir(idx() - 1); e.preventDefault(); } if (e.key === 'ArrowRight') { ir(idx() + 1); e.preventDefault(); } });
+  marcarPt();
+});
 listas.actual = C.galeria_actual;
-{
-  const g = $('#galeria-actual');
-  const [primera, ...resto] = C.galeria_actual.map((_, i) => i);
-  g.innerHTML = [primera, ...resto].map(i => item('actual', i)).join('');
-}
+$('#galeria-actual').outerHTML = carrusel('actual', 'galeria-actual');
 listas.variante = C.variante;
 $('#modelo').innerHTML = C.modelo.map((grupo, gi) => {
   const k = 'modelo' + gi; listas[k] = grupo.imagenes;
   return `<div class="modelo-grupo rv${grupo.foto ? ' foto' : ''}"><div class="g-hd"><div><p class="lbl">${esc(grupo.fecha)}</p><p class="c">${esc(grupo.nota)} · ${grupo.imagenes.length} ${grupo.imagenes.length === 1 ? 'imagen' : 'imágenes'}</p></div>
     <div class="tira-nav"><button data-tira="${gi}" data-dir="-1" aria-label="Anteriores"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button data-tira="${gi}" data-dir="1" aria-label="Siguientes"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
-    <div class="tira" id="tira-${gi}">${grupo.imagenes.map((_, i) => item(k, i)).join('')}</div></div>`;
+    ${grupo.carrusel ? carrusel(k, 'car-' + gi) : `<div class="tira" id="tira-${gi}">${grupo.imagenes.map((_, i) => item(k, i)).join('')}</div>`}</div>`;
 }).join('');
+iniciarCarruseles();
 $$('.tira-nav button').forEach(b => b.addEventListener('click', () => {
   const t = $('#tira-' + b.dataset.tira);
   t.scrollBy({ left: Number(b.dataset.dir) * t.clientWidth * 0.8, behavior: 'smooth' });
@@ -158,31 +177,29 @@ $$('.tabs button').forEach(b => b.addEventListener('click', () => {
   $('#paquete-B').hidden = b.dataset.paquete !== 'B';
 }));
 
-/* ---------- visor de planos (PDF.js, PDF vectorial original) ---------- */
-const V = $('#visor'), lienzo = $('.v-lienzo', V), canvas = $('canvas', V), estado = $('.v-estado', V);
-const lib = window.pdfjsLib;
-if (lib) lib.GlobalWorkerOptions.workerSrc = 'js/vendor/pdf.worker.min.js';
-let doc = null, pag = 1, escala = 1, ajustada = true, actual = null, volverA = null, tarea = null;
+/* ---------- planos en SVG (sin datos personales) ---------- */
+const V = $('#visor'), lienzo = $('.v-lienzo', V), img = $('.v-svg', V), estado = $('.v-estado', V);
+let doc = null, pag = 1, escala = 1, ajustada = true, actual = null, volverA = null, base = null, paginas = null;
+const stemDe = a => a.replace(/\.pdf$/, '');
+const manifiesto = async () => paginas || (paginas = await (await fetch('planos-svg/paginas.json')).json());
+const svgPagina = (paq, archivo, n) => `planos-svg/${paq}_${stemDe(archivo)}.p${n}.svg`;
 const rutaDe = (paq, archivo) => `planos/${paq === 'A' ? 'estado-actual' : 'propuesta'}/${archivo}`;
-const MAX_PX = 6.0e7;
-
+function ponerTam() {
+  if (!base) return;
+  if (ajustada) escala = Math.min((lienzo.clientWidth - 32) / base[0], (lienzo.clientHeight - 32) / base[1]);
+  img.style.width = Math.floor(base[0] * escala) + 'px'; img.style.height = Math.floor(base[1] * escala) + 'px';
+  $('.v-zoom', V).textContent = Math.round(escala * 100) + ' %';
+}
 async function pintar() {
   if (!doc) return;
-  const p = await doc.getPage(pag);
-  const base = p.getViewport({ scale: 1 });
-  if (ajustada) escala = Math.min((lienzo.clientWidth - 32) / base.width, (lienzo.clientHeight - 32) / base.height);
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  let s = escala * dpr;
-  if (base.width * base.height * s * s > MAX_PX) s = Math.sqrt(MAX_PX / (base.width * base.height));
-  const vp = p.getViewport({ scale: s });
-  if (tarea) { try { tarea.cancel(); } catch (e) {} }
-  canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
-  canvas.style.width = Math.floor(base.width * escala) + 'px'; canvas.style.height = Math.floor(base.height * escala) + 'px';
-  tarea = p.render({ canvasContext: canvas.getContext('2d'), viewport: vp });
-  try { await tarea.promise; } catch (e) { return; }
-  estado.hidden = true;
+  estado.hidden = false; estado.textContent = 'Cargando plano…';
+  try {
+    const url = svgPagina(actual.paq, actual.archivo, pag);
+    await new Promise((ok, ko) => { img.onload = ok; img.onerror = ko; img.src = url; });
+    base = [img.naturalWidth || 1000, img.naturalHeight || 700];
+    ponerTam(); estado.hidden = true;
+  } catch (e) { estado.textContent = 'No se ha podido abrir el plano.'; return; }
   $('.v-pag', V).textContent = `${pag} / ${doc.numPages}`;
-  $('.v-zoom', V).textContent = Math.round(escala * 100) + ' %';
   $('[data-acc=prev]', V).disabled = pag <= 1; $('[data-acc=next]', V).disabled = pag >= doc.numPages;
 }
 
@@ -191,29 +208,20 @@ async function abrir(b) {
   actual = { paq: b.dataset.abrir, archivo: b.dataset.archivo, titulo: b.dataset.titulo };
   $('#visor-titulo').textContent = actual.titulo;
   V.hidden = false; requestAnimationFrame(() => V.classList.add('abierto')); document.body.style.overflow = 'hidden';
-  estado.hidden = false; estado.textContent = 'Cargando plano…';
-  canvas.width = canvas.height = 0;
+  img.removeAttribute('src'); base = null;
   pag = Number(b.dataset.pagina || 1); ajustada = true;
-  if (!lib) { estado.textContent = 'No se ha podido cargar el visor de PDF.'; return; }
   try {
-    doc = await lib.getDocument(rutaDe(actual.paq, actual.archivo)).promise;
+    const m = await manifiesto();
+    doc = { numPages: m[`${actual.paq}/${actual.archivo}`] };
     await pintar();
     lienzo.focus();
-  } catch (e) { estado.textContent = 'No se ha podido abrir el plano.'; }
+  } catch (e) { estado.hidden = false; estado.textContent = 'No se ha podido abrir el plano.'; }
 }
 function cerrar() { V.classList.remove('abierto'); V.hidden = true; document.body.style.overflow = ''; doc = null; volverA && volverA.focus(); }
 
-async function descargar(paq, archivo) {
-  const nombre = paq === 'B' ? B.nombreOriginal : archivo;
-  try {
-    const dl = await window.claude?.use?.('downloads');
-    if (!dl) throw new Error('no');
-    const r = await fetch(rutaDe(paq, archivo));
-    await dl.save({ filename: nombre, data: await r.blob() });
-  } catch (e) {
-    if (e && e.code === 'declined') return;
-    const a = document.createElement('a'); a.href = rutaDe(paq, archivo); a.download = nombre; a.target = '_blank'; a.click();
-  }
+function descargar(paq, archivo) {
+  const a = document.createElement('a'); a.href = rutaDe(paq, archivo); a.download = paq === 'B' ? B.nombreOriginal : archivo;
+  document.body.appendChild(a); a.click(); a.remove();
 }
 
 document.addEventListener('click', e => {
@@ -226,9 +234,9 @@ $('.v-ctrl', V).addEventListener('click', e => {
   if (acc === 'descargar') return descargar(actual.paq, actual.archivo);
   if (acc === 'prev' && pag > 1) { pag--; ajustada = true; }
   if (acc === 'next' && doc && pag < doc.numPages) { pag++; ajustada = true; }
-  if (acc === 'mas') { escala = Math.min(escala * 1.4, 8); ajustada = false; }
-  if (acc === 'menos') { escala = Math.max(escala / 1.4, 0.1); ajustada = false; }
-  if (acc === 'ajustar') ajustada = true;
+  if (acc === 'mas') { escala = Math.min(escala * 1.4, 8); ajustada = false; return ponerTam(); }
+  if (acc === 'menos') { escala = Math.max(escala / 1.4, 0.1); ajustada = false; return ponerTam(); }
+  if (acc === 'ajustar') { ajustada = true; return ponerTam(); }
   pintar();
 });
 /* arrastrar para desplazarse */
@@ -236,7 +244,7 @@ let px = null;
 lienzo.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; px = [e.clientX, e.clientY, lienzo.scrollLeft, lienzo.scrollTop]; lienzo.classList.add('arrastrando'); });
 window.addEventListener('pointermove', e => { if (!px) return; lienzo.scrollLeft = px[2] - (e.clientX - px[0]); lienzo.scrollTop = px[3] - (e.clientY - px[1]); });
 window.addEventListener('pointerup', () => { px = null; lienzo.classList.remove('arrastrando'); });
-window.addEventListener('resize', () => { if (!V.hidden && ajustada) pintar(); });
+window.addEventListener('resize', () => { if (!V.hidden && ajustada) ponerTam(); });
 
 /* teclado */
 document.addEventListener('keydown', e => {
@@ -246,8 +254,8 @@ document.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight') lbPaso(1);
   } else if (!V.hidden) {
     if (e.key === 'Escape') cerrar();
-    if (e.key === '+' || e.key === '=') { escala = Math.min(escala * 1.4, 8); ajustada = false; pintar(); }
-    if (e.key === '-') { escala = Math.max(escala / 1.4, 0.1); ajustada = false; pintar(); }
+    if (e.key === '+' || e.key === '=') { escala = Math.min(escala * 1.4, 8); ajustada = false; ponerTam(); }
+    if (e.key === '-') { escala = Math.max(escala / 1.4, 0.1); ajustada = false; ponerTam(); }
     if (e.key === 'PageDown' && doc && pag < doc.numPages) { pag++; ajustada = true; pintar(); }
     if (e.key === 'PageUp' && pag > 1) { pag--; ajustada = true; pintar(); }
   }
