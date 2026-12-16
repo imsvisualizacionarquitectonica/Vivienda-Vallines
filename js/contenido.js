@@ -30,11 +30,18 @@ window.CONTENIDO = {
   },
 
   variante: [
-    { src: "img/render/obra-fachada.webp", titulo: "Fachada sur con el porche de obra y cubierta de teja" },
-    { src: "img/render/obra-perspectiva.webp", titulo: "Porche de obra con cubierta de teja, en perspectiva" }
+    { src: "img/reforma/porche.webp", titulo: "Porche de obra con cubierta de teja y zona de estar" },
+    { src: "img/reforma/exterior-general.webp", titulo: "Vista general de la vivienda con el porche de obra" }
   ],
 
   modelo: [
+    { fecha: "Imágenes de la reforma", nota: "Imágenes ambientadas de la reforma", carrusel: true, imagenes: [
+      { src: "img/reforma/porche.webp", titulo: "Porche de obra con cubierta de teja y zona de estar" },
+      { src: "img/reforma/exterior-general.webp", titulo: "Vista general de la vivienda con el porche de obra" },
+      { src: "img/reforma/fachada-entrada.webp", titulo: "Fachada de la entrada con cubierta de teja" },
+      { src: "img/reforma/estar-ambientado.webp", titulo: "Estar y comedor bajo la cubierta de madera vista, ambientado" },
+      { src: "img/reforma/estar.webp", titulo: "Estar y comedor bajo la cubierta de madera vista" }
+    ]},
     { fecha: "Modelo 3D", nota: "Capturas del modelo tridimensional", carrusel: true, imagenes: [
       { src: "img/modelo-2026-12-15/vista-01.webp", titulo: "Vista aérea desde el sureste" },
       { src: "img/modelo-2026-12-15/vista-02.webp", titulo: "Fachada sur con la pérgola y el estar" },
@@ -43,6 +50,12 @@ window.CONTENIDO = {
       { src: "img/modelo-2026-12-15/vista-05.webp", titulo: "Cocina y comedor desde el interior" },
       { src: "img/modelo-2026-12-15/vista-06.webp", titulo: "Comedor y estar bajo la cubierta de madera vista" },
       { src: "img/modelo-2026-12-15/vista-07.webp", titulo: "Estar visto desde el comedor" }
+    ]},
+    { fecha: "Fotografías", nota: "Fotografías aportadas", carrusel: true, imagenes: [
+      { src: "img/reforma/foto-porche.webp", titulo: "Porche con cubierta de teja y mobiliario de madera" },
+      { src: "img/reforma/foto-lateral.webp", titulo: "Fachada con el porche cubierto al fondo" },
+      { src: "img/reforma/foto-entrada.webp", titulo: "Fachada de la entrada y cubierta de teja" },
+      { src: "img/reforma/foto-estar.webp", titulo: "Estar y comedor vistos desde el exterior" }
     ]}
   ],
 
