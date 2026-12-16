@@ -93,11 +93,11 @@ window.CONTENIDO = {
       ["20_08PSE03", "Forjado III", "20_08PSE03_FORJADO_III.pdf"] ]}
   ],
 
-  /* Propuesta: PDF de 8 láminas A2 (06.12.2026). */
+  /* Propuesta: PDF de 8 láminas A2 (16.12.2026). */
   paqueteB: {
-    archivo: "20261206_vallines_PROPUESTA_AMPLIACION.pdf",
+    archivo: "261216_vallines_PROPUESTA.pdf",
     nombreOriginal: "Vivienda_Vallines_Propuesta_2026-12-06.pdf",
-    miniPrefijo: "img/miniaturas/B6_p",
+    miniPrefijo: "img/miniaturas/B7_p",
     laminas: [
       ["02_01PU_02", "Urbanización", 1],
       ["03_02PA_01", "Planta baja · mobiliario y distribución", 2],
