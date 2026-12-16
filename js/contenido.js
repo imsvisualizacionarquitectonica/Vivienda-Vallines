@@ -15,17 +15,17 @@ window.CONTENIDO = {
 
   programa: {
     noche: [
-      ["Dormitorio noroeste", "12,05", "Nuevo"], ["Dormitorio suroeste", "12,18", "Nuevo"],
-      ["Baño noroeste", "4,99", "Nuevo"], ["Baño suroeste", "5,19", "Nuevo"],
-      ["Dormitorio I", "11,51", "13,11"], ["Dormitorio II", "11,16", "10,33"],
-      ["Dormitorio III", "14,39", "14,97"], ["Baño I", "4,18", "4,18"],
-      ["Baño II", "5,06", "5,05"], ["Distribuidor", "9,98", "7,58"]
+      ["Dormitorio 5 · noroeste", "9,05", "Nuevo"], ["Dormitorio 4 · suroeste", "10,60", "Nuevo"],
+      ["Baño noroeste", "5,50", "Nuevo"], ["Baño suroeste", "4,64", "Nuevo"],
+      ["Dormitorio I", "9,55", "13,11"], ["Dormitorio II (Dormitorio 2 en plano)", "11,16", "10,33"],
+      ["Dormitorio III", "14,36", "14,97"], ["Baño I", "4,18", "4,18"],
+      ["Baño II", "5,04", "5,05"], ["Distribuidor (Habitación en plano)", "11,28", "7,58"]
     ],
     dia: [
-      ["Comedor y estar (incluye el porche actual)", "38,08", "27,60"],
-      ["Ampliación este del estar", "15,26", "Nuevo"],
-      ["Cocina", "8,83", "7,81"], ["Ampliación de cocina", "9,11", "Nuevo"],
-      ["Entrada y hall", "4,72", "1,44"]
+      ["Salón comedor", "27,24", "27,60"],
+      ["Ampliación del estar", "10,68", "Nuevo"],
+      ["Cocina", "8,81", "7,81"], ["Ampliación de cocina", "1,98", "Nuevo"],
+      ["Hall", "1,06", "1,44"]
     ]
   },
 

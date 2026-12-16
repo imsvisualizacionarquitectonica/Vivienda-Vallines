@@ -611,3 +611,30 @@ h3:not(.sub-hd) { color: var(--acento-osc); }
 .car-puntos button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: rgba(69, 66, 61, .3); transition: background .25s, transform .25s; }
 .car-puntos button[aria-current="true"]::before { background: var(--grafito); transform: scale(1.3); }
 @media (max-width: 760px) { .car-btn { width: 40px; height: 40px; top: calc(50% - 50px); } .car-slide .g-img { aspect-ratio: 4 / 3; } }
+
+/* planos reales con zonas marcadas */
+.pl-img { width: 100%; height: auto; display: block; background: #fff; mix-blend-mode: multiply; }
+.pl-ov { position: relative; }
+.pl-ov > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pl-ov .o-nuevo, .pl-ov .vz-f1 { fill: var(--nuevo); fill-opacity: .42; stroke: var(--nuevo-txt); stroke-width: 4; }
+.pl-ov .o-mod { fill: var(--nuevo-2); fill-opacity: .7; stroke: var(--nuevo-txt); stroke-width: 3; stroke-dasharray: 4 8; }
+.pl-ov .o-conf, .pl-ov .m-conf { fill: none; stroke: var(--nuevo-txt); stroke-width: 5; stroke-dasharray: 6 9; }
+.pl-ov .vz-f2 { fill: #8E99A4; fill-opacity: .45; stroke: #5d6872; stroke-width: 4; }
+.pl-ov .vz-t { font-size: 64px; fill: var(--grafito); paint-order: stroke; stroke: #fff; stroke-width: 10px; }
+
+.pl-ov .vz-t { font-weight: 400; letter-spacing: 0; font-size: 58px; }
+
+/* franja de cifras bajo la portada (idea de NORIX: datos clave en una fila) */
+.franja { display: grid; grid-template-columns: repeat(5, 1fr); max-width: var(--ancho, 1320px); margin: 0 auto; padding: 0 var(--gutter, 24px); border-bottom: 1px solid var(--linea); }
+.fr-i { padding: 30px 20px 26px 0; border-left: 1px solid var(--linea); padding-left: 22px; }
+.fr-i:first-child { border-left: 0; padding-left: 0; }
+.fr-n { margin: 0; font-size: clamp(1.25rem, 2.2vw, 1.75rem); font-weight: 300; letter-spacing: -.01em; color: var(--grafito); }
+.fr-c { margin: 6px 0 0; font-size: .8rem; letter-spacing: .06em; color: var(--gris); }
+@media (max-width: 720px) { .franja { grid-template-columns: 1fr 1fr; } .fr-i { border-left: 0; padding-left: 0; border-top: 1px solid var(--linea); } .fr-i:nth-child(-n+2) { border-top: 0; } }
+
+/* ficha */
+.ficha-t { margin: 0; display: grid; grid-template-columns: minmax(130px, 220px) 1fr; }
+.ficha-t dt, .ficha-t dd { margin: 0; padding: 16px 0; border-top: 1px solid var(--linea); }
+.ficha-t dt { color: var(--gris); font-size: .9rem; } .ficha-t dd { color: var(--grafito); }
+.ficha-t dt:last-of-type, .ficha-t dd:last-of-type { border-bottom: 1px solid var(--linea); }
+@media (max-width: 720px) { .ficha-t { grid-template-columns: 1fr; } .ficha-t dt { border-top: 1px solid var(--linea); padding-bottom: 2px; } .ficha-t dd { border-top: 0; padding-top: 0; } }
