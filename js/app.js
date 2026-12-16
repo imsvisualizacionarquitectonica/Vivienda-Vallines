@@ -91,20 +91,23 @@ const iniciarCarruseles = () => $$('.carrusel').forEach(c => {
   c.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { ir(idx() - 1); e.preventDefault(); } if (e.key === 'ArrowRight') { ir(idx() + 1); e.preventDefault(); } });
   marcarPt();
 });
+const foto = (k, i, cls) => {
+  const it = listas[k][i];
+  return `<figure class="foto ${cls}"><button class="g-item" data-lista="${k}" data-i="${i}" aria-label="Ampliar: ${esc(it.titulo)}"><img src="${esc(it.src)}" alt="${esc(it.titulo)}" loading="lazy"></button><figcaption><span>${String(i + 1).padStart(2, '0')} —</span>${esc(it.titulo)}</figcaption></figure>`;
+};
+const serie = k => {   // primera imagen a sangre, después filas de dos; si sobra una, también a sangre
+  const n = listas[k].length; let h = foto(k, 0, 's-completa'), i = 1;
+  for (; i + 1 < n; i += 2) h += `<div class="s-fila">${foto(k, i, '')}${foto(k, i + 1, '')}</div>`;
+  if (i < n) h += foto(k, i, 's-completa');
+  return h;
+};
 listas.actual = C.galeria_actual;
-$('#galeria-actual').outerHTML = carrusel('actual', 'galeria-actual');
+$('#galeria-actual').outerHTML = `<div class="s-tres rv" id="galeria-actual">${C.galeria_actual.map((_, i) => foto('actual', i, '')).join('')}</div>`;
 listas.variante = C.variante;
-$('#modelo').innerHTML = C.modelo.map((grupo, gi) => {
-  const k = 'modelo' + gi; listas[k] = grupo.imagenes;
-  return `<div class="modelo-grupo rv${grupo.foto ? ' foto' : ''}"><div class="g-hd"><div><p class="lbl">${esc(grupo.fecha)}</p><p class="c">${esc(grupo.nota)} · ${grupo.imagenes.length} ${grupo.imagenes.length === 1 ? 'imagen' : 'imágenes'}</p></div>
-    <div class="tira-nav"><button data-tira="${gi}" data-dir="-1" aria-label="Anteriores"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button data-tira="${gi}" data-dir="1" aria-label="Siguientes"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
-    ${grupo.carrusel ? carrusel(k, 'car-' + gi) : `<div class="tira" id="tira-${gi}">${grupo.imagenes.map((_, i) => item(k, i)).join('')}</div>`}</div>`;
+$('#modelo').innerHTML = C.modelo.map(g => {
+  listas[g.id] = g.imagenes;
+  return `<div class="serie" id="serie-${g.id}"><div class="serie-cab rv"><h4>${esc(g.titulo)}</h4><p class="c">${esc(g.nota)}</p></div>${serie(g.id)}</div>`;
 }).join('');
-iniciarCarruseles();
-$$('.tira-nav button').forEach(b => b.addEventListener('click', () => {
-  const t = $('#tira-' + b.dataset.tira);
-  t.scrollBy({ left: Number(b.dataset.dir) * t.clientWidth * 0.8, behavior: 'smooth' });
-}));
 
 const lb = $('#lightbox'); let lbLista = null, lbI = 0, lbVolver = null;
 const lbMostrar = () => {

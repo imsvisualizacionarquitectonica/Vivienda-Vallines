@@ -31,31 +31,29 @@ window.CONTENIDO = {
 
   variante: [
     { src: "img/reforma/porche.webp", titulo: "Porche de obra con cubierta de teja y zona de estar" },
-    { src: "img/reforma/exterior-general.webp", titulo: "Vista general de la vivienda con el porche de obra" }
+    { src: "img/modelo-2026-12-16/porche.webp", titulo: "Porche sur en el modelo 3D del 16.12.2026" }
   ],
 
+  /* Series de imágenes (maquetación tomada de la web de referencia: una imagen a sangre y filas de dos) */
   modelo: [
-    { fecha: "Imágenes de la reforma", nota: "Imágenes ambientadas de la reforma", carrusel: true, imagenes: [
-      { src: "img/reforma/porche.webp", titulo: "Porche de obra con cubierta de teja y zona de estar" },
-      { src: "img/reforma/exterior-general.webp", titulo: "Vista general de la vivienda con el porche de obra" },
-      { src: "img/reforma/fachada-entrada.webp", titulo: "Fachada de la entrada con cubierta de teja" },
-      { src: "img/reforma/estar-ambientado.webp", titulo: "Estar y comedor bajo la cubierta de madera vista, ambientado" },
-      { src: "img/reforma/estar.webp", titulo: "Estar y comedor bajo la cubierta de madera vista" }
+    { id: "exteriores", titulo: "Exteriores", nota: "Imágenes orientativas de la reforma, ambientadas. No son fotografías de obra.", imagenes: [
+      { src: "img/reforma/exterior-general.webp", titulo: "Vista general desde el jardín" },
+      { src: "img/reforma/foto-lateral.webp", titulo: "Fachada con el porche al fondo" },
+      { src: "img/reforma/fachada-entrada.webp", titulo: "Fachada de la entrada" },
+      { src: "img/reforma/foto-porche.webp", titulo: "Porche y ventanal del estar" }
     ]},
-    { fecha: "Modelo 3D", nota: "Capturas del modelo tridimensional", carrusel: true, imagenes: [
-      { src: "img/modelo-2026-12-15/vista-01.webp", titulo: "Vista aérea desde el sureste" },
-      { src: "img/modelo-2026-12-15/vista-02.webp", titulo: "Fachada sur con la pérgola y el estar" },
-      { src: "img/modelo-2026-12-15/vista-03.webp", titulo: "Porche con pérgola y zona de estar exterior" },
-      { src: "img/modelo-2026-12-15/vista-04.webp", titulo: "Bajo la pérgola, con el salón al fondo" },
-      { src: "img/modelo-2026-12-15/vista-05.webp", titulo: "Cocina y comedor desde el interior" },
-      { src: "img/modelo-2026-12-15/vista-06.webp", titulo: "Comedor y estar bajo la cubierta de madera vista" },
-      { src: "img/modelo-2026-12-15/vista-07.webp", titulo: "Estar visto desde el comedor" }
+    { id: "interiores", titulo: "Interiores", nota: "Estar y comedor bajo la cubierta de madera vista. Imágenes orientativas.", imagenes: [
+      { src: "img/reforma/estar-ambientado.webp", titulo: "Estar y comedor, ambientado" },
+      { src: "img/reforma/estar.webp", titulo: "Estar y comedor sin decorar" }
     ]},
-    { fecha: "Fotografías", nota: "Fotografías aportadas", carrusel: true, imagenes: [
-      { src: "img/reforma/foto-porche.webp", titulo: "Porche con cubierta de teja y mobiliario de madera" },
-      { src: "img/reforma/foto-lateral.webp", titulo: "Fachada con el porche cubierto al fondo" },
-      { src: "img/reforma/foto-entrada.webp", titulo: "Fachada de la entrada y cubierta de teja" },
-      { src: "img/reforma/foto-estar.webp", titulo: "Estar y comedor vistos desde el exterior" }
+    { id: "capturas", titulo: "Modelo 3D", nota: "Capturas del modelo del 16.12.2026, en maqueta blanca.", imagenes: [
+      { src: "img/modelo-2026-12-16/sureste.webp", titulo: "Vista aérea desde el sureste" },
+      { src: "img/modelo-2026-12-16/suroeste.webp", titulo: "Vista aérea desde el suroeste" },
+      { src: "img/modelo-2026-12-16/porche.webp", titulo: "Porche sur" },
+      { src: "img/modelo-2026-12-16/terraza.webp", titulo: "Bajo el porche, hacia el estar" },
+      { src: "img/modelo-2026-12-16/cocina.webp", titulo: "Cocina" },
+      { src: "img/modelo-2026-12-16/salon.webp", titulo: "Salón hacia el comedor" },
+      { src: "img/modelo-2026-12-16/comedor.webp", titulo: "Estar ampliado hacia el este" }
     ]}
   ],
 
