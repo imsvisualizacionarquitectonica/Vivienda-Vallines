@@ -35,24 +35,6 @@ window.CONTENIDO = {
   ],
 
   modelo: [
-    { fecha: "Porche con pérgola", nota: "Renders orientativos de la propuesta", foto: true, imagenes: [
-      { src: "img/render/fachada-perg.webp", titulo: "Fachada sur con la pérgola y el hall exterior acristalado" },
-      { src: "img/render/porche-perg.webp", titulo: "Porche con pérgola, visto hacia el oeste" },
-      { src: "img/render/testero-azul.webp", titulo: "Testero este de la ampliación del estar" },
-      { src: "img/render/detalle-perg.webp", titulo: "Detalle de la pérgola y la carpintería" }
-    ]},
-    { fecha: "Interior", nota: "Estar y comedor con la cubierta de madera vista", foto: true, imagenes: [
-      { src: "img/render/interior-1.webp", titulo: "Comedor y estar bajo la cubierta de madera" },
-      { src: "img/render/interior-2.webp", titulo: "Comedor y estar, con cortinas y estores" }
-    ]},
-    { fecha: "Maqueta y boceto", nota: "Maqueta de la propuesta y dibujo a mano", foto: true, imagenes: [
-      { src: "img/render/maqueta-frontal.webp", titulo: "Maqueta: fachada sur" },
-      { src: "img/render/maqueta-3-4.webp", titulo: "Maqueta: vista desde el sureste" },
-      { src: "img/render/boceto.webp", titulo: "Boceto de la propuesta" }
-    ]},
-    { fecha: "Variante de color", nota: "Testero este con la madera exterior en verde grisáceo", foto: true, imagenes: [
-      { src: "img/render/testero-verde.webp", titulo: "Testero este, variante de color" }
-    ]},
     { fecha: "Modelo 3D", nota: "Capturas del modelo tridimensional", carrusel: true, imagenes: [
       { src: "img/modelo-2026-12-15/vista-01.webp", titulo: "Vista aérea desde el sureste" },
       { src: "img/modelo-2026-12-15/vista-02.webp", titulo: "Fachada sur con la pérgola y el estar" },
