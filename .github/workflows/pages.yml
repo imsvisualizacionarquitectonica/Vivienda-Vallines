@@ -1,15 +1,17 @@
-name: Publicar en GitHub Pages
+name: Sincronizar ARTEC y publicar Vallines
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '17,47 * * * *'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -17,10 +19,50 @@ jobs:
       name: github-pages
       url: ${{ steps.d.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Obtener repositorio Vallines
+        uses: actions/checkout@v4
+        with:
+          path: mirror
+          ref: main
+      - name: Obtener versión maestra de ARTEC
+        uses: actions/checkout@v4
+        with:
+          repository: imsvisualizacionarquitectonica/ARTEC
+          ref: main
+          path: canonical
+          persist-credentials: false
+          sparse-checkout: |
+            vivienda-vallines
+            comun
+      - name: Sincronizar archivos del proyecto
+        id: sync
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s canonical/vivienda-vallines/index.html
+          test -d canonical/vivienda-vallines/planos-svg
+          rsync -a --delete --exclude='/.git*' --exclude='/.nojekyll' --exclude='/.well-known/' --exclude='/comun/' canonical/vivienda-vallines/ mirror/
+          mkdir -p mirror/comun
+          cp canonical/comun/volver.css mirror/comun/volver.css
+          sed -i 's|href="../comun/volver.css"|href="comun/volver.css"|g; s|href="../" title="Volver a todos los proyectos"|href="https://imsvisualizacionarquitectonica.github.io/ARTEC/" title="Volver a todos los proyectos"|g' mirror/index.html
+          cd mirror
+          git add -A
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Sync Vallines from ARTEC $(git -C ../canonical rev-parse --short HEAD)"
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Preparar publicación
+        run: |
+          mkdir -p site
+          rsync -a --exclude='/.git/' --exclude='/.github/' mirror/ site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: site
       - id: d
         uses: actions/deploy-pages@v4
